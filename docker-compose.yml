@@ -1,0 +1,37 @@
+version: "3.8"
+
+services:
+  mysql-dog-db:
+    image: mysql:8
+    container_name: mysql-dog-db
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: dogs_db
+      MYSQL_USER: dev
+      MYSQL_PASSWORD: devpass
+    ports:
+      - "3307:3306"
+    networks:
+      - dog-net
+
+  log-api:
+    build: ./log-api
+    container_name: log-api
+    ports:
+      - "8081:8080"
+    networks:
+      - dog-net
+
+  dog-api:
+    build: ../dog-api
+    container_name: dog-api
+    ports:
+      - "8080:8080"
+    depends_on:
+      - mysql-dog-db
+      - log-api
+    networks:
+      - dog-net
+
+networks:
+  dog-net:
